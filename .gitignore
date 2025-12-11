@@ -1,2 +1,7 @@
 .DS_Store
 /.idea
+
+# Temporary download packages
+download-package.txt
+execaide-password-manager.tar.gz
+execaide-password-manager.zip
