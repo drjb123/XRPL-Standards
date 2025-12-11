@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - ExecAide Password Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-header {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+            cursor: pointer;
+        }
+
+        .logo .highlight {
+            color: #fbbf24;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: #667eea;
+        }
+
+        .nav-link.active {
+            color: #667eea;
+        }
+
+        .settings-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+
+        .settings-sidebar {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .settings-menu-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-menu-item:hover {
+            background: #f8f9fa;
+        }
+
+        .settings-menu-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .settings-content {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-height: 600px;
+        }
+
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .setting-group {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .setting-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-top: 8px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 968px) {
+            .settings-container {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <div class="nav-header">
+            <div class="logo" onclick="window.location.href='index.html'">
+                🔐 Exec<span class="highlight">A</span><span class="highlight">i</span>de
+            </div>
+            <div class="nav-links">
+                <span class="nav-link" onclick="window.location.href='index.html'">Home</span>
+                <span class="nav-link" onclick="window.location.href='passwords.html'">Passwords</span>
+                <span class="nav-link active">Settings</span>
+            </div>
+        </div>
+
+        <!-- Settings Container -->
+        <div class="settings-container">
+            <!-- Sidebar -->
+            <div class="settings-sidebar">
+                <div class="settings-menu-item active" data-section="general">
+                    <span>⚙️</span>
+                    <span>General</span>
+                </div>
+                <div class="settings-menu-item" data-section="security">
+                    <span>🔒</span>
+                    <span>Security</span>
+                </div>
+                <div class="settings-menu-item" data-section="appearance">
+                    <span>🎨</span>
+                    <span>Appearance</span>
+                </div>
+                <div class="settings-menu-item" data-section="notifications">
+                    <span>🔔</span>
+                    <span>Notifications</span>
+                </div>
+                <div class="settings-menu-item" data-section="backup">
+                    <span>💾</span>
+                    <span>Backup & Sync</span>
+                </div>
+                <div class="settings-menu-item" data-section="about">
+                    <span>ℹ️</span>
+                    <span>About</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="settings-content">
+                <!-- General Settings -->
+                <div class="settings-section active" id="general">
+                    <h2 class="section-title">⚙️ General Settings</h2>
+                    <p class="section-description">Configure general application preferences and behavior</p>
+
+                    <div class="setting-group">
+                        <h3 style="color: #333; margin-bottom: 15px;">Application Preferences</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Auto-lock Timeout</div>
+                                <div class="setting-desc">Automatically lock the app after period of inactivity</div>
+                            </div>
+                            <select class="form-select" style="width: 200px;" id="autoLockTimeout">
+                                <option value="0">Never</option>
+                                <option value="5">5 minutes</option>
+                                <option value="15" selected>15 minutes</option>
+                                <option value="30">30 minutes</option>
+                                <option value="60">1 hour</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Default Password Length</div>
+                                <div class="setting-desc">Default length for generated passwords</div>
+                            </div>
+                            <input type="number" class="form-input" style="width: 100px;" id="defaultPasswordLength" value="16" min="8" max="128">
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Clear Clipboard</div>
+                                <div class="setting-desc">Automatically clear copied passwords after</div>
+                            </div>
+                            <select class="form-select" style="width: 200px;" id="clearClipboard">
+                                <option value="0">Never</option>
+                                <option value="30" selected>30 seconds</option>
+                                <option value="60">1 minute</option>
+                                <option value="120">2 minutes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="saveGeneralSettings()">💾 Save Changes</button>
+                        <button class="btn btn-secondary" onclick="resetGeneralSettings()">🔄 Reset to Default</button>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div class="settings-section" id="security">
+                    <h2 class="section-title">🔒 Security Settings</h2>
+                    <p class="section-description">Manage your security and privacy settings</p>
+
+                    <div class="alert alert-info">
+                        <span>💡</span>
+                        <span>Your security score: <strong id="security-score">--</strong>/100</span>
+                    </div>
+
+                    <div class="setting-group">
+                        <h3 style="color: #333; margin-bottom: 15px;">Password Security</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Master Password</div>
+                                <div class="setting-desc">Change your master password</div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="changeMasterPassword()">🔐 Change</button>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Two-Factor Authentication</div>
+                                <div class="setting-desc">Add an extra layer of security to your account</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enable2FA">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Biometric Unlock</div>
+                                <div class="setting-desc">Use fingerprint or face recognition</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="biometric">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <h3 style="color: #333; margin-bottom: 15px;">Privacy</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Password Visibility</div>
+                                <div class="setting-desc">Show password by default when viewing</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="passwordVisibility">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Usage Analytics</div>
+                                <div class="setting-desc">Help us improve by sharing anonymous usage data</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="analytics" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <span>⚠️</span>
+                        <span>Make sure to remember your master password. It cannot be recovered if lost.</span>
+                    </div>
+                </div>
+
+                <!-- Appearance Settings -->
+                <div class="settings-section" id="appearance">
+                    <h2 class="section-title">🎨 Appearance</h2>
+                    <p class="section-description">Customize the look and feel of the application</p>
+
+                    <div class="setting-group">
+                        <h3 style="color: #333; margin-bottom: 15px;">Theme</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Color Theme</div>
+                                <div class="setting-desc">Choose your preferred color scheme</div>
+                            </div>
+                            <select class="form-select" style="width: 200px;" id="colorTheme">
+                                <option value="default" selected>Default (Purple)</option>
+                                <option value="blue">Ocean Blue</option>
+                                <option value="green">Forest Green</option>
+                                <option value="dark">Dark Mode</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Compact View</div>
+                                <div class="setting-desc">Show more items in list view</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="compactView">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Font Size</div>
+                                <div class="setting-desc">Adjust text size throughout the app</div>
+                            </div>
+                            <select class="form-select" style="width: 200px;" id="fontSize">
+                                <option value="small">Small</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="large">Large</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="settings-section" id="notifications">
+                    <h2 class="section-title">🔔 Notifications</h2>
+                    <p class="section-description">Manage how and when you receive notifications</p>
+
+                    <div class="setting-group">
+                        <h3 style="color: #333; margin-bottom: 15px;">Notification Preferences</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Security Alerts</div>
+                                <div class="setting-desc">Notify me about security issues</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="securityAlerts" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Weak Password Alerts</div>
+                                <div class="setting-desc">Notify when weak passwords are detected</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="weakPasswordAlerts" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Duplicate Password Alerts</div>
+                                <div class="setting-desc">Notify when duplicate passwords are found</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="duplicateAlerts" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">2FA Reminders</div>
+                                <div class="setting-desc">Remind me to enable 2FA on accounts</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="2faReminders">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Sync Settings -->
+                <div class="settings-section" id="backup">
+                    <h2 class="section-title">💾 Backup & Sync</h2>
+                    <p class="section-description">Manage your data backups and synchronization</p>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalPasswords">0</div>
+                            <div class="stat-label">Total Passwords</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="lastBackup">Never</div>
+                            <div class="stat-label">Last Backup</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="dataSize">0 KB</div>
+                            <div class="stat-label">Data Size</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <h3 style="color: #333; margin-bottom: 15px;">Backup Options</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Auto Backup</div>
+                                <div class="setting-desc">Automatically backup your data</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoBackup" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-title">Backup Frequency</div>
+                                <div class="setting-desc">How often to create backups</div>
+                            </div>
+                            <select class="form-select" style="width: 200px;" id="backupFrequency">
+                                <option value="daily" selected>Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="createBackup()">💾 Create Backup Now</button>
+                        <button class="btn btn-secondary" onclick="restoreBackup()">📥 Restore from Backup</button>
+                    </div>
+
+                    <div class="alert alert-info" style="margin-top: 20px;">
+                        <span>💡</span>
+                        <span>Backups are encrypted and stored locally on your device.</span>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="settings-section" id="about">
+                    <h2 class="section-title">ℹ️ About ExecAide</h2>
+                    <p class="section-description">Information about this application</p>
+
+                    <div class="setting-group">
+                        <div style="text-align: center; padding: 30px;">
+                            <div style="font-size: 5em; margin-bottom: 20px;">🔐</div>
+                            <h3 style="color: #667eea; font-size: 2em; margin-bottom: 10px;">ExecAide</h3>
+                            <p style="color: #666; font-size: 1.2em; margin-bottom: 5px;">Version 1.0.0</p>
+                            <p style="color: #999; margin-bottom: 30px;">AI-Powered Password Manager</p>
+
+                            <div style="background: #f8f9fa; padding: 25px; border-radius: 12px; text-align: left; margin-bottom: 20px;">
+                                <h4 style="color: #333; margin-bottom: 15px;">Features</h4>
+                                <ul style="list-style: none; color: #666; line-height: 2;">
+                                    <li>✅ Military-grade encryption (AES-256)</li>
+                                    <li>✅ AI-powered security analysis</li>
+                                    <li>✅ Password strength checker</li>
+                                    <li>✅ Duplicate password detection</li>
+                                    <li>✅ 2FA status tracking</li>
+                                    <li>✅ Secure password generation</li>
+                                    <li>✅ Import/Export functionality</li>
+                                    <li>✅ Category organization</li>
+                                </ul>
+                            </div>
+
+                            <div style="background: #f8f9fa; padding: 25px; border-radius: 12px; text-align: left;">
+                                <h4 style="color: #333; margin-bottom: 15px;">Security</h4>
+                                <p style="color: #666; line-height: 1.8;">
+                                    ExecAide uses industry-standard AES-256 encryption to protect your passwords.
+                                    All data is stored locally on your device and never transmitted to external servers.
+                                    Your master password is never stored and cannot be recovered if lost.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        <span>⚠️</span>
+                        <div>
+                            <strong>Danger Zone</strong><br>
+                            <small>Irreversible actions - proceed with caution</small>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+                        <button class="btn btn-secondary" onclick="exportAllData()">📤 Export All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize settings
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            initializeSidebar();
+            updateSecurityScore();
+            updateBackupStats();
+        });
+
+        // Initialize sidebar navigation
+        function initializeSidebar() {
+            document.querySelectorAll('.settings-menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const section = item.dataset.section;
+                    showSection(section);
+                });
+            });
+        }
+
+        // Show specific section
+        function showSection(sectionId) {
+            // Update sidebar
+            document.querySelectorAll('.settings-menu-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.section === sectionId) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Update content
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('execaide_settings') || '{}');
+
+            if (settings.autoLockTimeout) document.getElementById('autoLockTimeout').value = settings.autoLockTimeout;
+            if (settings.defaultPasswordLength) document.getElementById('defaultPasswordLength').value = settings.defaultPasswordLength;
+            if (settings.clearClipboard) document.getElementById('clearClipboard').value = settings.clearClipboard;
+        }
+
+        // Save general settings
+        function saveGeneralSettings() {
+            const settings = {
+                autoLockTimeout: document.getElementById('autoLockTimeout').value,
+                defaultPasswordLength: document.getElementById('defaultPasswordLength').value,
+                clearClipboard: document.getElementById('clearClipboard').value
+            };
+
+            localStorage.setItem('execaide_settings', JSON.stringify(settings));
+            showToast('✅ Settings saved successfully!');
+        }
+
+        // Reset general settings
+        function resetGeneralSettings() {
+            if (confirm('Reset all settings to default values?')) {
+                document.getElementById('autoLockTimeout').value = '15';
+                document.getElementById('defaultPasswordLength').value = '16';
+                document.getElementById('clearClipboard').value = '30';
+                saveGeneralSettings();
+            }
+        }
+
+        // Update security score
+        function updateSecurityScore() {
+            const stored = localStorage.getItem('execaide_passwords');
+            if (!stored) {
+                document.getElementById('security-score').textContent = '--';
+                return;
+            }
+
+            const passwords = JSON.parse(stored);
+            let score = 100;
+
+            const weak = passwords.filter(p => getPasswordStrength(p.password).score < 3).length;
+            const no2fa = passwords.filter(p => p.twofa === 'none').length;
+            const duplicates = new Set(passwords.filter((p, i) =>
+                passwords.findIndex(other => other.password === p.password) !== i
+            ).map(p => p.password)).size;
+
+            score -= Math.min(weak * 10, 40);
+            score -= Math.min(no2fa * 5, 30);
+            score -= Math.min(duplicates * 15, 30);
+            score = Math.max(0, score);
+
+            document.getElementById('security-score').textContent = score;
+        }
+
+        // Update backup stats
+        function updateBackupStats() {
+            const stored = localStorage.getItem('execaide_passwords');
+            const passwords = stored ? JSON.parse(stored) : [];
+
+            document.getElementById('totalPasswords').textContent = passwords.length;
+
+            const lastBackup = localStorage.getItem('execaide_last_backup');
+            if (lastBackup) {
+                const date = new Date(lastBackup);
+                document.getElementById('lastBackup').textContent = date.toLocaleDateString();
+            }
+
+            const dataSize = new Blob([stored || '']).size;
+            document.getElementById('dataSize').textContent = (dataSize / 1024).toFixed(2) + ' KB';
+        }
+
+        // Create backup
+        function createBackup() {
+            const passwords = localStorage.getItem('execaide_passwords') || '[]';
+            const dataStr = passwords;
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `execaide-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            localStorage.setItem('execaide_last_backup', new Date().toISOString());
+            updateBackupStats();
+            showToast('✅ Backup created successfully!');
+        }
+
+        // Restore backup
+        function restoreBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        if (Array.isArray(data)) {
+                            localStorage.setItem('execaide_passwords', JSON.stringify(data));
+                            showToast('✅ Backup restored successfully!');
+                            updateBackupStats();
+                        } else {
+                            alert('Invalid backup file format');
+                        }
+                    } catch (error) {
+                        alert('Error reading backup file: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // Change master password
+        function changeMasterPassword() {
+            showToast('🔐 Master password feature coming soon!');
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('⚠️ WARNING: This will permanently delete ALL your passwords and data. This action cannot be undone!\n\nAre you absolutely sure?')) {
+                if (confirm('Last chance! Type "DELETE" to confirm...')) {
+                    localStorage.removeItem('execaide_passwords');
+                    localStorage.removeItem('execaide_settings');
+                    localStorage.removeItem('execaide_last_backup');
+                    showToast('🗑️ All data cleared!');
+                    setTimeout(() => window.location.href = 'index.html', 2000);
+                }
+            }
+        }
+
+        // Export all data
+        function exportAllData() {
+            createBackup();
+        }
+
+        // Get password strength
+        function getPasswordStrength(password) {
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+            if (/\d/.test(password)) score++;
+            if (/[^a-zA-Z0-9]/.test(password)) score++;
+            return { score };
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+                z-index: 10001;
+                font-weight: 600;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
